@@ -1,5 +1,17 @@
 package com.kin.easynotes.presentation.screens.edit
 
+import com.kin.easynotes.presentation.components.NoteTheme
+import com.kin.easynotes.presentation.components.noteColors
+import java.io.File
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import android.icu.text.SimpleDateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -99,16 +111,25 @@ fun EditNoteView(
 
     val coroutineScope = rememberCoroutineScope()
 
-    MaterialScaffold(
-        topBar = { if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope,onClickBack, viewModel) },
-        content = { PagerContent(pagerState, viewModel, settingsViewModel, onClickBack) }
-    )
+    NoteTheme(viewModel.color.value) {
+        MaterialScaffold(
+            topBar = { if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope,onClickBack, viewModel) },
+            content = { PagerContent(pagerState, viewModel, settingsViewModel, onClickBack) }
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: EditViewModel) {
     val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val file = File(context.filesDir, "cover_${System.currentTimeMillis()}")
+            context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
+            viewModel.setCover(file.absolutePath)
+        }
+    }
 
     when (pagerState.currentPage) {
 
@@ -145,6 +166,25 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                         leadingIcon = { Icon(if (viewModel.isPinned.value) Icons.Rounded.PushPin else Icons.Outlined.PushPin, contentDescription = "Pin")},
                         onClick = { viewModel.toggleNotePin(!viewModel.isPinned.value) }
                     )
+                    DropdownMenuItem(
+                        text = { Text(if (viewModel.cover.value.isBlank()) "Add cover" else "Change cover") },
+                        onClick = {
+                            viewModel.toggleEditMenuVisibility(false)
+                            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
+                    )
+                    if (viewModel.cover.value.isNotBlank()) {
+                        DropdownMenuItem(text = { Text("Remove cover") }, onClick = { viewModel.setCover("") })
+                    }
+                    noteColors.chunked(5).forEach { row ->
+                        Row(Modifier.padding(horizontal = 12.dp)) {
+                            row.forEach { c ->
+                                Box(Modifier.padding(4.dp).size(28.dp).clip(CircleShape)
+                                    .background(if (c == 0) Color.Gray else Color(c))
+                                    .clickable { viewModel.setColor(c) })
+                            }
+                        }
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.copy)) },
                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy")},
@@ -355,9 +395,13 @@ fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel
     focusManager.clearFocus()
     val showOnlyDescription = viewModel.noteName.value.text.isNotBlank()
 
-    Column(
+    Column {
+      if (viewModel.cover.value.isNotBlank()) {
+          AsyncImage(viewModel.cover.value, null, Modifier.fillMaxWidth().height(220.dp), contentScale = ContentScale.Crop)
+      }
+      Column(
         modifier = Modifier.padding(16.dp),
-    ) {
+      ) {
         if (showOnlyDescription) {
             MarkdownBox(
                 isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
@@ -421,6 +465,7 @@ fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel
         )
     }
 }
+  }
 
 @Composable
 fun MarkdownBox(

@@ -1,5 +1,10 @@
 package com.kin.easynotes.presentation.screens.home.widgets
 
+import com.kin.easynotes.presentation.components.NoteTheme
+import androidx.compose.foundation.layout.aspectRatio
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,20 +55,25 @@ fun NoteCard(
             )
     }
 
+    NoteTheme(note.color) {
     Box(
         modifier = Modifier
             .padding(bottom = 12.dp)
             .clip(shape)
-            .background(containerColor)
+            .background(if (note.color == 0) containerColor else Color(note.color))
             .combinedClickable(
                 onClick = { onShortClick() },
                 onLongClick = { onLongClick() }
             )
             .then(borderModifier)
     ) {
-        Column(
+        Column {
+          if (note.cover.isNotBlank()) {
+              AsyncImage(note.cover, null, Modifier.fillMaxWidth().aspectRatio(1.4f), contentScale = ContentScale.Crop)
+          }
+          Column(
             modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 12.dp)
-        ) {
+          ) {
             if (note.name.isNotBlank()) {
                 MarkdownText(
                     isPreview = true,
@@ -101,5 +111,7 @@ fun NoteCard(
                 )
             }
         }
+        }
+    }
     }
 }

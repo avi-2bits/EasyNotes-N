@@ -50,10 +50,25 @@ class EditViewModel @Inject constructor(
     private val _isPinned = mutableStateOf(false)
     val isPinned: State<Boolean> get() = _isPinned
 
+    private val _color = mutableIntStateOf(0)
+    val color: State<Int> get() = _color
+    private val _cover = mutableStateOf("")
+    val cover: State<String> get() = _cover
+
+    fun setColor(value: Int) {
+        _color.intValue = value
+        saveNote(noteId.value)
+    }
+
+    fun setCover(value: String) {
+        _cover.value = value
+        saveNote(noteId.value)
+    }
+
     private val undoRedoState = UndoRedoState()
 
     fun saveNote(id: Int) {
-        if (noteName.value.text.isNotEmpty() || noteDescription.value.text.isNotBlank()) {
+        if (noteName.value.text.isNotEmpty() || noteDescription.value.text.isNotBlank() || cover.value.isNotBlank()) {
             viewModelScope.launch {
                 noteUseCase.addNote(
                     Note(
@@ -63,6 +78,8 @@ class EditViewModel @Inject constructor(
                         pinned = isPinned.value,
                         encrypted = isEncrypted.value,
                         createdAt = if (noteCreatedTime.value != 0L) noteCreatedTime.value else System.currentTimeMillis(),
+                        color = color.value,
+                        cover = cover.value,
                     )
                 )
 
@@ -90,6 +107,8 @@ class EditViewModel @Inject constructor(
         updateNoteCreatedTime(note.createdAt)
         updateNoteId(note.id)
         updateNotePin(note.pinned)
+        _color.intValue = note.color
+        _cover.value = note.cover
         updateIsEncrypted(note.encrypted)
     }
 

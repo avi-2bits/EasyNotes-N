@@ -246,6 +246,7 @@ fun RenderMarkdownElement(
             }
 
             is CheckboxItem -> {
+                Box(Modifier.padding(start = (element.indent.coerceAtMost(8) * 12).dp)) {
                 MarkdownCheck(
                     content = {
                         Text(
@@ -258,15 +259,16 @@ fun RenderMarkdownElement(
                     onCheckedChange = if (isPreview) null else { newChecked ->
                         val newMarkdown = lines.toMutableList().apply {
                             this[element.index] = if (newChecked) {
-                                "[X] ${element.text}"
+                                lines[element.index].takeWhile { it.isWhitespace() } + "[X] ${element.text}"
                             } else {
-                                "[ ] ${element.text}"
+                                lines[element.index].takeWhile { it.isWhitespace() } + "[ ] ${element.text}"
                             }
                         }
                         onContentChange(newMarkdown.joinToString("\n"))
                     }
                 )
             }
+                }
 
             is ListItem -> {
                 Text(

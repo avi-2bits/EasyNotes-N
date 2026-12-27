@@ -31,12 +31,13 @@ class CodeBlockProcessor : MarkdownLineProcessor {
 }
 
 class CheckboxProcessor : MarkdownLineProcessor {
-    override fun canProcessLine(line: String): Boolean = line.matches(Regex("^\\[[ xX]]( .*)?"))
+    override fun canProcessLine(line: String): Boolean = line.matches(Regex("^\\s*\\[[ xX]]( .*)?"))
 
     override fun processLine(line: String, builder: MarkdownBuilder) {
-        val checked = line.contains(Regex("^\\[[Xx]]"))
-        val text = line.replace(Regex("^\\[[ xX]] ?"), "").trim()
-        builder.add(CheckboxItem(text, checked, builder.lineIndex))
+        val checked = line.trimStart().contains(Regex("^\\[[Xx]]"))
+        val indent = line.takeWhile { it.isWhitespace() }.length
+        val text = line.trimStart().replace(Regex("^\\[[ xX]] ?"), "").trim()
+        builder.add(CheckboxItem(text, checked, builder.lineIndex, indent))
     }
 }
 

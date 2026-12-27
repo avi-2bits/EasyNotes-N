@@ -14,20 +14,20 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "store"
-            applicationId = "com.kin.easynotes"
+            applicationId = "com.kin.easynotes.fork"
             versionNameSuffix = "-fdroid"
             isDefault = true
         }
 
         create("playstore") {
             dimension = "store"
-            applicationId = "com.kin.easynotes"
+            applicationId = "com.kin.easynotes.fork"
             versionNameSuffix = "-playstore"
         }
     }
 
     defaultConfig {
-        applicationId = "com.kin.easynotes"
+        applicationId = "com.kin.easynotes.fork"
         minSdk = 26
         targetSdk = 36
         versionCode = 14
