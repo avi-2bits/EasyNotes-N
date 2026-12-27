@@ -1,6 +1,9 @@
 package com.kin.easynotes.presentation.components.markdown
 
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.remember
 import android.text.SpannableString
 import android.widget.TextView
 import androidx.compose.foundation.background
@@ -108,6 +111,7 @@ fun MarkdownCheck(content: @Composable () -> Unit, checked: Boolean, onCheckedCh
 
 @Composable
 fun MarkdownText(
+    header: (@Composable () -> Unit)? = null,
     radius: Int,
     markdown: String,
     isPreview: Boolean = false,
@@ -120,6 +124,10 @@ fun MarkdownText(
     settingsViewModel: SettingsViewModel? = null
 ) {
     if (!isEnabled) {
+        if (header != null) {
+            Column(modifier.verticalScroll(rememberScrollState())) { header(); Text(markdown, Modifier.padding(16.dp), fontSize = fontSize) }
+            return
+        }
         StaticMarkdownText(
             markdown = markdown,
             modifier = modifier,
@@ -130,23 +138,27 @@ fun MarkdownText(
     }
 
     val lines = markdown.lines()
-    val lineProcessors = listOf(
-        HeadingProcessor(),
-        ListItemProcessor(),
-        CodeBlockProcessor(),
-        QuoteProcessor(),
-        ImageInsertionProcessor(),
-        CheckboxProcessor(),
-        LinkProcessor(),
-        HorizontalRuleProcessor()
-    )
-    val markdownBuilder = MarkdownBuilder(lines, lineProcessors)
-    markdownBuilder.parse()
+    val parsed = remember(markdown) {
+        val lineProcessors = listOf(
+            HeadingProcessor(),
+            ListItemProcessor(),
+            CodeBlockProcessor(),
+            QuoteProcessor(),
+            ImageInsertionProcessor(),
+            CheckboxProcessor(),
+            LinkProcessor(),
+            HorizontalRuleProcessor()
+        )
+        val markdownBuilder = MarkdownBuilder(lines, lineProcessors)
+        markdownBuilder.parse()
+            markdownBuilder.content
+    }
 
     MarkdownContent(
         radius = radius,
         isPreview = isPreview,
-        content = markdownBuilder.content,
+        content = parsed,
+            header = header,
         modifier = modifier,
         spacing = spacing,
         weight = weight,
@@ -173,6 +185,7 @@ fun StaticMarkdownText(
 
 @Composable
 fun MarkdownContent(
+    header: (@Composable () -> Unit)? = null,
     radius: Int,
     isPreview: Boolean,
     content: List<MarkdownElement>,
@@ -197,11 +210,14 @@ fun MarkdownContent(
                         onContentChange = onContentChange
                     )
                 }
+                if (content.size > 4) Text("+ ${content.size - 4}", fontSize = fontSize)
             }
     } else {
         SelectionContainer {
             LazyColumn(modifier = modifier) {
+                if (header != null) item { header() }
                 items(content.size) { index ->
+                  Column(Modifier.padding(horizontal = if (header != null) 16.dp else 0.dp)) {
                     Spacer(modifier = Modifier.height(spacing))
                     RenderMarkdownElement(
                         radius = radius,
@@ -213,6 +229,7 @@ fun MarkdownContent(
                         isPreview = isPreview,
                         onContentChange = onContentChange
                     )
+                  }
                 }
             }
         }
@@ -250,7 +267,7 @@ fun RenderMarkdownElement(
                 MarkdownCheck(
                     content = {
                         Text(
-                            text = buildString(element.text, weight),
+                            text = remember(element, weight) { linked(element.text, weight) },
                             fontSize = fontSize,
                             fontWeight = weight,
                         )
@@ -272,7 +289,7 @@ fun RenderMarkdownElement(
 
             is ListItem -> {
                 Text(
-                    text = buildString("• ${element.text}", weight),
+                    text = remember(element, weight) { linked("• ${element.text}", weight) },
                     fontSize = fontSize,
                     fontWeight = weight,
                 )
@@ -378,7 +395,7 @@ fun RenderMarkdownElement(
             }
             
             is NormalText -> {
-                Text(text = buildString(element.text, weight), fontSize = fontSize)
+                Text(text = remember(element, weight) { linked(element.text, weight) }, fontSize = fontSize)
             }
         }
         // Add new line to selectionContainer but don't render it

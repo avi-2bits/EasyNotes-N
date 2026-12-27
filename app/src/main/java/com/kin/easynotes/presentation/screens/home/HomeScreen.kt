@@ -1,5 +1,7 @@
 package com.kin.easynotes.presentation.screens.home
 
+import androidx.compose.material3.TextField
+import androidx.compose.material3.IconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -230,106 +232,21 @@ private fun NotesSearchBar(
     onVaultClicked: () -> Unit,
     onClearClick: () -> Unit
 ) {
-    val isTyping = query.isNotBlank()
-    val searchBarScale by animateFloatAsState(
-        targetValue = if (isTyping) 1.02f else 1f,
-        animationSpec = spring(
-            dampingRatio = 0.8f,
-            stiffness = 300f
-        ),
-        label = "searchBarScale"
-    )
-    val horizontalPadding = if (settingsModel.settings.value.makeSearchBarLonger) 20.dp else 32.dp
-
-    SearchBar(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontalPadding, 16.dp, horizontalPadding, 18.dp)
-            .scale(searchBarScale),
-        query = query,
-        placeholder = { Text(stringResource(R.string.search)) },
-        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search") },
-        trailingIcon = {
-            Row(
-                modifier = Modifier.padding(end = 6.dp)
-            ) {
-                AnimatedVisibility(
-                    visible = query.isNotBlank(),
-                    enter = slideInHorizontally(
-                        animationSpec = spring(
-                            dampingRatio = 0.8f,
-                            stiffness = 300f
-                        ),
-                        initialOffsetX = { it / 2 }
-                    ) + fadeIn(
-                        animationSpec = tween(250)
-                    ) + scaleIn(
-                        animationSpec = spring(
-                            dampingRatio = 0.8f,
-                            stiffness = 400f
-                        ),
-                        initialScale = 0.7f
-                    ),
-                    exit = slideOutHorizontally(
-                        animationSpec = tween(200),
-                        targetOffsetX = { it / 2 }
-                    ) + fadeOut(
-                        animationSpec = tween(200)
-                    ) + scaleOut(
-                        animationSpec = tween(200),
-                        targetScale = 0.7f
-                    )
-                ) {
-                    MaterialButton(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Clear"
-                    ) {
-                        onClearClick()
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = query.isBlank(),
-                    enter = slideInHorizontally(
-                        animationSpec = spring(
-                            dampingRatio = 0.8f,
-                            stiffness = 300f
-                        ),
-                        initialOffsetX = { -it / 2 }
-                    ) + fadeIn(
-                        animationSpec = tween(250)
-                    ) + scaleIn(
-                        animationSpec = spring(
-                            dampingRatio = 0.8f,
-                            stiffness = 400f
-                        ),
-                        initialScale = 0.7f
-                    ),
-                    exit = slideOutHorizontally(
-                        animationSpec = tween(200),
-                        targetOffsetX = { -it / 2 }
-                    ) + fadeOut(
-                        animationSpec = tween(200)
-                    ) + scaleOut(
-                        animationSpec = tween(200),
-                        targetScale = 0.7f
-                    )
-                ) {
-                    Row {
-                        if (settingsModel.settings.value.vaultSettingEnabled) {
-                            VaultButton(viewModel.isVaultMode.value) { onVaultClicked() }
-                        }
-                        SettingsButton(onSettingsClicked = onSettingsClick)
-                    }
-                }
-            }
+    var searching by remember { mutableStateOf(false) }
+    TopAppBar(
+        title = {
+            if (searching) {
+                TextField(query, onQueryChange, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text(stringResource(R.string.search)) })
+            } else Text("EasyNotes-N")
         },
-        onQueryChange = onQueryChange,
-        onSearch = onQueryChange,
-        onActiveChange = {},
-        active = false,
-        colors = SearchBarDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {}
+        actions = {
+            IconButton(onClick = { if (searching) onClearClick(); searching = !searching }) {
+                Icon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, "Search")
+            }
+            SettingsButton(onSettingsClicked = onSettingsClick)
+        }
+    )
 }
 
 private fun selectAllNotes(viewModel: HomeViewModel, allNotes: List<Note>) {

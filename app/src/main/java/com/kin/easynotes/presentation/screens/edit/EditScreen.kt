@@ -1,5 +1,9 @@
 package com.kin.easynotes.presentation.screens.edit
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.aspectRatio
+import android.graphics.BitmapFactory
+import androidx.compose.material3.HorizontalDivider
 import com.kin.easynotes.presentation.components.NoteTheme
 import com.kin.easynotes.presentation.components.noteColors
 import java.io.File
@@ -147,6 +151,7 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                     viewModel.toggleEditMenuVisibility(true)
                 }
                 DropdownMenu(
+                    containerColor = if (viewModel.color.value == 0) MaterialTheme.colorScheme.surfaceContainer else Color.White,
                     expanded = viewModel.isEditMenuVisible.value,
                     onDismissRequest = { viewModel.toggleEditMenuVisibility(false) }
                 ) {
@@ -212,7 +217,7 @@ fun PagerContent(pagerState: PagerState, viewModel: EditViewModel,settingsViewMo
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.imePadding(),
-        userScrollEnabled = !settingsViewModel.settings.value.disableSwipeInEditMode
+        userScrollEnabled = true
     ) { page ->
         when (page) {
             0 -> EditScreen(viewModel, settingsViewModel, pagerState, onClickBack)
@@ -226,7 +231,7 @@ fun PagerContent(pagerState: PagerState, viewModel: EditViewModel,settingsViewMo
 fun TopBar(pagerState: PagerState,coroutineScope: CoroutineScope, onClickBack: () -> Unit, viewModel: EditViewModel) {
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-        title = { ModeButton(pagerState, coroutineScope) },
+        title = {},
         navigationIcon = {
             Row {
                 NavigationIcon(onClickBack)
@@ -395,77 +400,43 @@ fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel
     focusManager.clearFocus()
     val showOnlyDescription = viewModel.noteName.value.text.isNotBlank()
 
-    Column {
-      if (viewModel.cover.value.isNotBlank()) {
-          AsyncImage(viewModel.cover.value, null, Modifier.fillMaxWidth().height(220.dp), contentScale = ContentScale.Crop)
-      }
-      Column(
-        modifier = Modifier.padding(16.dp),
-      ) {
-        if (showOnlyDescription) {
-            MarkdownBox(
-                isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
-                shape = shapeManager(radius = settingsViewModel.settings.value.cornerRadius, isFirst = true),
-                content = {
-                    MinimalisticMode(
-                        viewModel = viewModel,
-                        isEnabled = settingsViewModel.settings.value.minimalisticMode,
-                        pagerState = pagerState,
-                        isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
-                        onClickBack = { onClickBack() }
-                    ) {
-                        MarkdownText(
-                            markdown = viewModel.noteName.value.text,
-                            isEnabled = settingsViewModel.settings.value.isMarkdownEnabled,
-                            weight = FontWeight.Bold,
-                            fontSize = FontUtils.getTitleFontSize(settingsViewModel),
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .align(Alignment.CenterHorizontally),
-                            onContentChange = { viewModel.updateNoteName(TextFieldValue(text = it)) },
-                            radius = settingsViewModel.settings.value.cornerRadius,
-                            settingsViewModel = settingsViewModel
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            )
-        }
-        MarkdownBox(
-            isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
-            shape = shapeManager(radius = settingsViewModel.settings.value.cornerRadius, isLast = (showOnlyDescription), isBoth = (!showOnlyDescription)),
-            modifier = Modifier.fillMaxSize(),
-            content = {
-                MinimalisticMode(
-                    alignment = Alignment.Top,
-                    viewModel = viewModel,
-                    isExtremeAmoled = settingsViewModel.settings.value.extremeAmoledMode,
-                    isEnabled = settingsViewModel.settings.value.minimalisticMode && !showOnlyDescription,
-                    pagerState = pagerState,
-                    showOnlyDescription = !showOnlyDescription,
-                    onClickBack = { onClickBack() },
-                ) {
-                    MarkdownText(
-                        radius = settingsViewModel.settings.value.cornerRadius,
-                        markdown = viewModel.noteDescription.value.text,
-                        isEnabled = settingsViewModel.settings.value.isMarkdownEnabled,
-                        fontSize = FontUtils.getBodyFontSize(settingsViewModel),
-                        modifier = Modifier
-                            .padding(
-                                16.dp,
-                                top = if (showOnlyDescription) 16.dp else 6.dp,
-                                16.dp,
-                                16.dp
-                            )
-                            .weight(1f),
-                        onContentChange = { viewModel.updateNoteDescription(TextFieldValue(text = it)) },
-                        settingsViewModel = settingsViewModel)
-                    }
+    Column(Modifier.fillMaxSize()) {
+        if (settingsViewModel.settings.value.minimalisticMode) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                NavigationIcon(onClickBack)
+                Spacer(Modifier.weight(1f))
+                TopBarActions(pagerState, onClickBack, viewModel)
             }
+        }
+        MarkdownText(
+            header = {
+                Column {
+                    if (viewModel.cover.value.isNotBlank()) {
+                        val path = viewModel.cover.value
+                        val ratio = remember(path) {
+                            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            BitmapFactory.decodeFile(path, o)
+                            if (o.outWidth > 0 && o.outHeight > 0) o.outWidth / o.outHeight.toFloat() else 1.5f
+                        }
+                        AsyncImage(path, null, Modifier.fillMaxWidth().aspectRatio(ratio), contentScale = ContentScale.Fit)
+                    }
+                    Text(viewModel.noteName.value.text, Modifier.padding(16.dp, 20.dp, 16.dp, 8.dp),
+                        fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                    Text(SimpleDateFormat("EEEE, d MMMM, yyyy", Locale.getDefault()).format(viewModel.noteCreatedTime.value),
+                        Modifier.padding(horizontal = 16.dp), fontSize = 12.sp)
+                    HorizontalDivider(Modifier.padding(top = 16.dp))
+                }
+            },
+            markdown = viewModel.noteDescription.value.text,
+            isEnabled = settingsViewModel.settings.value.isMarkdownEnabled,
+            modifier = Modifier.fillMaxSize(),
+            fontSize = FontUtils.getBodyFontSize(settingsViewModel),
+            onContentChange = { viewModel.updateNoteDescription(TextFieldValue(text = it)) },
+            radius = settingsViewModel.settings.value.cornerRadius,
+            settingsViewModel = settingsViewModel
         )
     }
 }
-  }
 
 @Composable
 fun MarkdownBox(

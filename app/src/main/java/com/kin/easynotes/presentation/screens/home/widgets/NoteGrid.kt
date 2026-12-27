@@ -70,7 +70,7 @@ fun NotesGrid(
             true -> StaggeredGridCells.Fixed(2)
             false -> StaggeredGridCells.Fixed(1)
         },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             if (pinnedNotes.isNotEmpty()) {
                 item(span = StaggeredGridItemSpan.FullLine) {
@@ -97,7 +97,7 @@ fun NotesGrid(
                 Note(note, otherNotes)
             }
         },
-        modifier = Modifier.padding(horizontal = 12.dp)
+        modifier = Modifier.padding(horizontal = 8.dp)
     )
 }
 

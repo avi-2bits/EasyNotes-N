@@ -125,14 +125,6 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
                             onClick = { navController.navigate(NavRoutes.Cloud.route) }
                         ),
                         SettingSection(
-                            title = stringResource(id = R.string.privacy),
-                            features = listOf(
-                                stringResource(id = R.string.screen_protection)
-                            ),
-                            icon = ImageVector.vectorResource(id = R.drawable.incognito_fill),
-                            onClick = { navController.navigate(NavRoutes.Privacy.route) }
-                        ),
-                        SettingSection(
                             title = stringResource(id = R.string.tools),
                             features = listOf(
                                 stringResource(R.string.description_tools)

@@ -13,7 +13,7 @@ data class Settings(
     var dynamicTheme: Boolean = false,
     var amoledTheme: Boolean = false,
     var customColor: Int = -7896468, // Default value that triggers system dynamic colors
-    var minimalisticMode: Boolean = false,
+    var minimalisticMode: Boolean = true,
     var extremeAmoledMode: Boolean = false,
     var isMarkdownEnabled: Boolean = true,
     var screenProtection: Boolean = false,
@@ -27,7 +27,7 @@ data class Settings(
     var termsOfService: Boolean = false,
     var useMonoSpaceFont: Boolean = false,
     var lockImmediately: Boolean = true,
-    var cornerRadius: Int = 32,
+    var cornerRadius: Int = 0,
     var disableSwipeInEditMode: Boolean = false,
     var makeSearchBarLonger: Boolean = false,
     var fontSize: Int = 16

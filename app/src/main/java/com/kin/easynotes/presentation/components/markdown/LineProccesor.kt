@@ -97,7 +97,7 @@ class LinkProcessor : MarkdownLineProcessor {
     private val urlPattern = Regex("(https?://[\\w-]+(\\.[\\w-]+)+[\\w.,@?^=%&:/~+#-]*[\\w@?^=%&/~+#-])")
     
     override fun canProcessLine(line: String): Boolean {
-        return urlPattern.containsMatchIn(line)
+        return "](" !in line && urlPattern.containsMatchIn(line)
     }
 
     override fun processLine(line: String, builder: MarkdownBuilder) {

@@ -1,5 +1,8 @@
 package com.kin.easynotes.presentation.screens.home.widgets
 
+import android.text.format.DateUtils
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
 import com.kin.easynotes.presentation.components.NoteTheme
 import androidx.compose.foundation.layout.aspectRatio
 import coil.compose.AsyncImage
@@ -58,7 +61,7 @@ fun NoteCard(
     NoteTheme(note.color) {
     Box(
         modifier = Modifier
-            .padding(bottom = 12.dp)
+            .padding(bottom = 8.dp)
             .clip(shape)
             .background(if (note.color == 0) containerColor else Color(note.color))
             .combinedClickable(
@@ -96,6 +99,10 @@ fun NoteCard(
                     settingsViewModel = settingsViewModel
                 )
             }
+            Text(
+                DateUtils.getRelativeTimeSpanString(note.createdAt).toString(),
+                fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp)
+            )
             if (note.description.isNotBlank() && !settingsViewModel.settings.value.showOnlyTitle) {
                 MarkdownText(
                     isPreview = true,
