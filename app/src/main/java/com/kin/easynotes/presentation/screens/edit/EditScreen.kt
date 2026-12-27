@@ -424,7 +424,7 @@ fun PreviewScreen(viewModel: EditViewModel, settingsViewModel: SettingsViewModel
                         fontSize = 20.sp, fontWeight = FontWeight.Medium)
                     Text(SimpleDateFormat("EEEE, d MMMM, yyyy", Locale.getDefault()).format(viewModel.noteCreatedTime.value),
                         Modifier.padding(horizontal = 16.dp), fontSize = 12.sp)
-                    HorizontalDivider(Modifier.padding(top = 16.dp))
+                    HorizontalDivider(Modifier.padding(top = 16.dp), thickness = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f))
                 }
             },
             markdown = viewModel.noteDescription.value.text,

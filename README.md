@@ -1,3 +1,5 @@
+> Modified fork of [EasyNotes](https://github.com/Kin69/EasyNotes) by avi-2bits (2026), GPL-3.0.
+
 <div align="center">
 
   <!-- Logo + Text as clickable link -->

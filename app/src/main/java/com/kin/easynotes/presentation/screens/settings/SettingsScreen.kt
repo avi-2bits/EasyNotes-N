@@ -58,16 +58,6 @@ fun SettingsScaffold(
 
 @Composable
 fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavController) {
-    var showSupportDialog by remember { mutableStateOf(false) }
-
-    if (showSupportDialog) {
-        SupportContent(
-            navController = navController,
-            settingsViewModel = settingsViewModel,
-            onExit = { showSupportDialog = false }
-        )
-    }
-
     SettingsScaffold(
         settingsViewModel = settingsViewModel,
         title = stringResource(id = R.string.screen_settings),
@@ -76,13 +66,6 @@ fun MainSettings(settingsViewModel: SettingsViewModel, navController: NavControl
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            item {
-                SupportBox(
-                    title = stringResource(id = R.string.support),
-                    description = stringResource(id = R.string.support_description),
-                    onAction = { showSupportDialog = true }
-                )
-            }
             item {
                 SectionBlock(
                     listOf(

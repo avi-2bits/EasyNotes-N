@@ -44,103 +44,60 @@ fun AboutScreen(navController: NavController, settingsViewModel: SettingsViewMod
             item {
                 SettingsBox(
                     settingsViewModel = settingsViewModel,
-                    title = stringResource(id = R.string.support_list),
-                    icon = Icons.Rounded.Coffee,
-                    actionType = ActionType.CUSTOM,
-                    radius = shapeManager(isBoth = true, radius = settingsViewModel.settings.value.cornerRadius),
-                    customAction = { onExit -> ContributorsClicked(context, settingsViewModel = settingsViewModel) { onExit() } }
-                )
-                Spacer(modifier = Modifier.height(18.dp))
-            }
-            item {
-                SettingsBox(
-                    settingsViewModel = settingsViewModel,
-                    title = stringResource(id = R.string.build_type),
-                    description = settingsViewModel.build,
-                    icon = Icons.Rounded.Build,
+                    title = "EasyNotes-N",
+                    description = "by avi-2bits",
                     actionType = ActionType.TEXT,
-                    radius = shapeManager(isFirst = true, radius = settingsViewModel.settings.value.cornerRadius)
+                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius)
                 )
             }
             item {
                 SettingsBox(
                     settingsViewModel = settingsViewModel,
-                    title = stringResource(id = R.string.version),
+                    title = stringResource(R.string.version),
                     description = settingsViewModel.version,
-                    icon = Icons.Rounded.Info,
                     actionType = ActionType.TEXT,
-                    radius = shapeManager(isLast = true, radius = settingsViewModel.settings.value.cornerRadius),
+                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius)
                 )
-                Spacer(modifier = Modifier.height(18.dp))
             }
             item {
                 SettingsBox(
                     settingsViewModel = settingsViewModel,
-                    title = stringResource(id = R.string.latest_release),
-                    icon = Icons.Rounded.Verified,
+                    title = stringResource(R.string.source_code),
+                    actionType = ActionType.LINK,
+                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius),
+                    linkClicked = { uriHandler.openUri("https://github.com/avi-2bits/EasyNotes-N") }
+                )
+            }
+            item {
+                SettingsBox(
+                    settingsViewModel = settingsViewModel,
+                    title = "License: GPL-3.0",
+                    actionType = ActionType.LINK,
+                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius),
+                    linkClicked = { uriHandler.openUri("https://github.com/avi-2bits/EasyNotes-N/blob/master/LICENSE") }
+                )
+            }
+            item { Spacer(Modifier.height(18.dp)) }
+            item {
+                SettingsBox(
+                    settingsViewModel = settingsViewModel,
+                    title = "Based on EasyNotes by Kin69 (modified 2026)",
                     actionType = ActionType.LINK,
                     radius = shapeManager(isFirst = true, radius = settingsViewModel.settings.value.cornerRadius),
-                    linkClicked = { uriHandler.openUri("https://github.com/Kin69/EasyNotes/releases") }
+                    linkClicked = { uriHandler.openUri("https://github.com/Kin69/EasyNotes") }
                 )
             }
             item {
                 SettingsBox(
                     settingsViewModel = settingsViewModel,
-                    title = stringResource(id = R.string.source_code),
-                    icon = Icons.Rounded.Download,
+                    title = "Design inspired by Notally by OmGodse",
                     actionType = ActionType.LINK,
                     radius = shapeManager(isLast = true, radius = settingsViewModel.settings.value.cornerRadius),
-                    linkClicked = { uriHandler.openUri("https://github.com/Kin69/EasyNotes/releases") }
-                )
-                Spacer(modifier = Modifier.height(18.dp))
-            }
-
-            item {
-                SettingsBox(
-                    settingsViewModel = settingsViewModel,
-                    title = stringResource(id = R.string.email),
-                    icon = Icons.Rounded.Email,
-                    clipboardText = ConnectionConst.SUPPORT_MAIL,
-                    actionType = ActionType.CLIPBOARD,
-                    radius = shapeManager(isFirst = true, radius = settingsViewModel.settings.value.cornerRadius),
-                )
-            }
-            item {
-                SettingsBox(
-                    settingsViewModel = settingsViewModel,
-                    size = 8.dp,
-                    title = stringResource(id = R.string.discord),
-                    icon = Icons.AutoMirrored.Rounded.ContactSupport,
-                    actionType = ActionType.LINK,
-                    linkClicked = { uriHandler.openUri(ConnectionConst.SUPPORT_DISCORD) },
-                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius),
-                )
-            }
-            item {
-                SettingsBox(
-                    settingsViewModel = settingsViewModel,
-                    size = 8.dp,
-                    title = stringResource(id = R.string.instagram_fastest_support),
-                    icon = Icons.AutoMirrored.Rounded.ContactSupport,
-                    actionType = ActionType.LINK,
-                    linkClicked = { uriHandler.openUri(ConnectionConst.SUPPORT_INSTAGRAM) },
-                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius),
-                )
-            }
-            item {
-                SettingsBox(
-                    settingsViewModel = settingsViewModel,
-                    size = 8.dp,
-                    title = stringResource(id = R.string.feature),
-                    icon = Icons.Rounded.BugReport,
-                    linkClicked = { uriHandler.openUri(ConnectionConst.GITHUB_FEATURE_REQUEST) },
-                    actionType = ActionType.LINK,
-                    radius = shapeManager(isLast = true, radius = settingsViewModel.settings.value.cornerRadius),
+                    linkClicked = { uriHandler.openUri("https://github.com/OmGodse/Notally") }
                 )
             }
         }
     }
-
 }
 
 @Composable
