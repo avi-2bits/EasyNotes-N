@@ -1,5 +1,11 @@
 package com.kin.easynotes.presentation.screens.edit
 
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import android.app.Activity
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.rounded.HideImage
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.aspectRatio
 import android.graphics.BitmapFactory
@@ -115,7 +121,16 @@ fun EditNoteView(
 
     val coroutineScope = rememberCoroutineScope()
 
-    NoteTheme(viewModel.color.value) {
+    val view = LocalView.current
+    val noteColor = viewModel.color.value
+    DisposableEffect(noteColor) {
+        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        val old = bars?.isAppearanceLightStatusBars
+        if (noteColor != 0) bars?.isAppearanceLightStatusBars = Color(noteColor).luminance() >= 0.24f
+        onDispose { if (old != null) bars?.isAppearanceLightStatusBars = old }
+    }
+
+    NoteTheme(noteColor) {
         MaterialScaffold(
             topBar = { if (!settingsViewModel.settings.value.minimalisticMode) TopBar(pagerState, coroutineScope,onClickBack, viewModel) },
             content = { PagerContent(pagerState, viewModel, settingsViewModel, onClickBack) }
@@ -151,7 +166,7 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                     viewModel.toggleEditMenuVisibility(true)
                 }
                 DropdownMenu(
-                    containerColor = if (viewModel.color.value == 0) MaterialTheme.colorScheme.surfaceContainer else Color.White,
+                    containerColor = if (viewModel.color.value == 0) MaterialTheme.colorScheme.surfaceContainer else if (Color(viewModel.color.value).luminance() < 0.24f) Color(0xFF303030) else Color.White,
                     expanded = viewModel.isEditMenuVisible.value,
                     onDismissRequest = { viewModel.toggleEditMenuVisibility(false) }
                 ) {
@@ -173,18 +188,22 @@ fun TopBarActions(pagerState: PagerState, onClickBack: () -> Unit, viewModel: Ed
                     )
                     DropdownMenuItem(
                         text = { Text(if (viewModel.cover.value.isBlank()) "Add cover" else "Change cover") },
+                        leadingIcon = { Icon(Icons.Rounded.Image, contentDescription = null) },
                         onClick = {
                             viewModel.toggleEditMenuVisibility(false)
                             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         }
                     )
                     if (viewModel.cover.value.isNotBlank()) {
-                        DropdownMenuItem(text = { Text("Remove cover") }, onClick = { viewModel.setCover("") })
+                        DropdownMenuItem(text = { Text("Remove cover") }, leadingIcon = { Icon(Icons.Rounded.HideImage, contentDescription = null) }, onClick = { viewModel.setCover("") })
                     }
-                    noteColors.chunked(5).forEach { row ->
+                    val fromCover = remember(viewModel.cover.value) { coverColors(viewModel.cover.value) }
+                    if (fromCover.isNotEmpty()) Text("From cover", Modifier.padding(start = 16.dp, top = 4.dp), fontSize = 12.sp)
+                    (listOf(fromCover, noteColors.take(1)) + noteColors.drop(1).chunked(6)).forEach { row ->
                         Row(Modifier.padding(horizontal = 12.dp)) {
                             row.forEach { c ->
-                                Box(Modifier.padding(4.dp).size(28.dp).clip(CircleShape)
+                                Box(Modifier.padding(4.dp).size(28.dp).clip(RoundedCornerShape(4.dp))
+                                    .border(1.dp, Color.Gray, RoundedCornerShape(4.dp))
                                     .background(if (c == 0) Color.Gray else Color(c))
                                     .clickable { viewModel.setColor(c) })
                             }

@@ -100,7 +100,7 @@ fun NoteCard(
                 )
             }
             Text(
-                DateUtils.getRelativeTimeSpanString(note.createdAt).toString(),
+                DateUtils.getRelativeTimeSpanString(note.modifiedAt.takeIf { it > 0 } ?: note.createdAt).toString(),
                 fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp)
             )
             if (note.description.isNotBlank() && !settingsViewModel.settings.value.showOnlyTitle) {

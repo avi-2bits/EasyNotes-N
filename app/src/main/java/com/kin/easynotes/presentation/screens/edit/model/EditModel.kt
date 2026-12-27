@@ -67,8 +67,15 @@ class EditViewModel @Inject constructor(
 
     private val undoRedoState = UndoRedoState()
 
+    private var saved: List<Any>? = null
+    private var modifiedAt = 0L
+    private fun snapshot(): List<Any> = listOf(noteName.value.text, noteDescription.value.text, color.value, cover.value)
+
     fun saveNote(id: Int) {
         if (noteName.value.text.isNotEmpty() || noteDescription.value.text.isNotBlank() || cover.value.isNotBlank()) {
+            if (snapshot() != saved) modifiedAt = System.currentTimeMillis()
+            saved = snapshot()
+            val modified = modifiedAt
             viewModelScope.launch {
                 noteUseCase.addNote(
                     Note(
@@ -80,6 +87,7 @@ class EditViewModel @Inject constructor(
                         createdAt = if (noteCreatedTime.value != 0L) noteCreatedTime.value else System.currentTimeMillis(),
                         color = color.value,
                         cover = cover.value,
+                        modifiedAt = modified,
                     )
                 )
 
@@ -109,6 +117,8 @@ class EditViewModel @Inject constructor(
         updateNotePin(note.pinned)
         _color.intValue = note.color
         _cover.value = note.cover
+        modifiedAt = note.modifiedAt
+        saved = snapshot()
         updateIsEncrypted(note.encrypted)
     }
 
@@ -220,30 +230,24 @@ class EditViewModel @Inject constructor(
     }
 
     fun insertText(insertText: String, offset: Int = 1, newLine: Boolean = true) {
-        val currentText = _noteDescription.value.text
-        val resultSelectionIndex: Int
-        val rangeOfCurrentLine = getIntRangeForCurrentLine()
-        val updatedText = if (!rangeOfCurrentLine.isEmpty()) {
-            val currentLineContents = currentText.substring(rangeOfCurrentLine)
-            val newLine = if (isSelectorAtStartOfNonEmptyLine()) {
-                insertText + currentLineContents
-            } else {
-                if (newLine) {
-                    currentLineContents + "\n" + insertText
-                } else {
-                    currentLineContents + insertText
-                }
-            }
-            resultSelectionIndex = rangeOfCurrentLine.first + newLine.length - 1
-            currentText.replaceRange(rangeOfCurrentLine, newLine)
+        val value = _noteDescription.value
+        val text = value.text
+        val start = value.selection.min
+        val back = minOf(offset, 0)
+        val (result, cursor) = if (!newLine) {
+            val end = value.selection.max
+            val split = insertText.length + back
+            val wrapped = insertText.substring(0, split) + text.substring(start, end)
+            text.replaceRange(start, end, wrapped + insertText.substring(split)) to start + wrapped.length
         } else {
-            resultSelectionIndex = (currentText + insertText).length
-            currentText + insertText
+            val lineStart = text.lastIndexOf('\n', start - 1) + 1
+            val lineEnd = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+            if (lineStart == lineEnd || start == lineStart) {
+                text.replaceRange(lineStart, lineStart, insertText) to lineStart + insertText.length + back
+            } else {
+                text.replaceRange(lineEnd, lineEnd, "\n" + insertText) to lineEnd + 1 + insertText.length + back
+            }
         }
-
-        _noteDescription.value = TextFieldValue(
-            text = updatedText,
-            selection = TextRange(resultSelectionIndex + offset)
-        )
+        _noteDescription.value = TextFieldValue(text = result, selection = TextRange(cursor.coerceIn(0, result.length)))
     }
 }

@@ -77,7 +77,7 @@ fun TextFormattingToolbar(viewModel: EditViewModel) {
                     viewModel.insertText("- ")
                 },
                 ToolbarItem(Icons.Rounded.CheckBox, "Checkbox", color = colorIcon) {
-                    viewModel.insertText("[ ] ")
+                    viewModel.insertText("- [ ] ")
                 },
                 ToolbarItem(Icons.Rounded.Image, "Insert Image", color = colorIcon) {
                     launcher.launch("image/*")

@@ -209,10 +209,20 @@ fun ColorStylesScreen(navController: NavController, settingsViewModel: SettingsV
                     title = if (settingsViewModel.settings.value.sortDescending) stringResource(id = R.string.sort_descending) else stringResource(id = R.string.sort_ascending),
                     description = stringResource(id = R.string.sort_description),
                     icon = Icons.AutoMirrored.Rounded.Sort,
-                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius, isLast = true),
+                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius),
                     actionType = ActionType.SWITCH,
                     variable = settingsViewModel.settings.value.sortDescending,
                     switchEnabled = { settingsViewModel.update(settingsViewModel.settings.value.copy(sortDescending = it)) }
+                )
+                SettingsBox(
+                    settingsViewModel = settingsViewModel,
+                    title = "Sort by last modified",
+                    description = "Off: sort by date created",
+                    icon = Icons.AutoMirrored.Rounded.Sort,
+                    radius = shapeManager(radius = settingsViewModel.settings.value.cornerRadius, isLast = true),
+                    actionType = ActionType.SWITCH,
+                    variable = settingsViewModel.settings.value.sortByModified,
+                    switchEnabled = { settingsViewModel.update(settingsViewModel.settings.value.copy(sortByModified = it)) }
                 )
                 Spacer(modifier = Modifier.height(18.dp))
             }

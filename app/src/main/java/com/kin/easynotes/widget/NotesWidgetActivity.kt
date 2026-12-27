@@ -65,7 +65,7 @@ class NotesWidgetActivity : ComponentActivity() {
                                     finish()
                                 }
                             },
-                            notes = noteUseCase.notes.sortedWith(sorter(settings.settings.value.sortDescending)),
+                            notes = noteUseCase.notes.sortedWith(sorter(settings.settings.value.sortDescending, settings.settings.value.sortByModified)),
                             viewMode = false,
                         )
                     }

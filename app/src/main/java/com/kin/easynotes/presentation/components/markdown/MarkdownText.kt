@@ -276,9 +276,9 @@ fun RenderMarkdownElement(
                     onCheckedChange = if (isPreview) null else { newChecked ->
                         val newMarkdown = lines.toMutableList().apply {
                             this[element.index] = if (newChecked) {
-                                lines[element.index].takeWhile { it.isWhitespace() } + "[X] ${element.text}"
+                                lines[element.index].replaceFirst(Regex("""\[[ xX]]"""), "[X]")
                             } else {
-                                lines[element.index].takeWhile { it.isWhitespace() } + "[ ] ${element.text}"
+                                lines[element.index].replaceFirst(Regex("""\[[ xX]]"""), "[ ]")
                             }
                         }
                         onContentChange(newMarkdown.joinToString("\n"))

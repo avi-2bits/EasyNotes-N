@@ -28,5 +28,8 @@ data class Note(
     val color: Int = 0,
 
     @ColumnInfo(name = "cover", defaultValue = "''")
-    val cover: String = ""
+    val cover: String = "",
+
+    @ColumnInfo(name = "modified-at", defaultValue = "0")
+    val modifiedAt: Long = 0
 )

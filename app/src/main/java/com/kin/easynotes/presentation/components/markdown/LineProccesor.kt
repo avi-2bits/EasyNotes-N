@@ -30,13 +30,15 @@ class CodeBlockProcessor : MarkdownLineProcessor {
     }
 }
 
+private val taskRegex = Regex("""^\s*(?:[-*+]\s+)?\[([ xX])](?: (.*))?""")
+
 class CheckboxProcessor : MarkdownLineProcessor {
-    override fun canProcessLine(line: String): Boolean = line.matches(Regex("^\\s*\\[[ xX]]( .*)?"))
+    override fun canProcessLine(line: String): Boolean = line.matches(taskRegex)
 
     override fun processLine(line: String, builder: MarkdownBuilder) {
-        val checked = line.trimStart().contains(Regex("^\\[[Xx]]"))
+        val checked = taskRegex.find(line)!!.groupValues[1].equals("x", ignoreCase = true)
         val indent = line.takeWhile { it.isWhitespace() }.length
-        val text = line.trimStart().replace(Regex("^\\[[ xX]] ?"), "").trim()
+        val text = taskRegex.find(line)!!.groupValues[2].trim()
         builder.add(CheckboxItem(text, checked, builder.lineIndex, indent))
     }
 }
@@ -64,6 +66,7 @@ class QuoteProcessor : MarkdownLineProcessor {
 
 class ListItemProcessor : MarkdownLineProcessor {
     override fun canProcessLine(line: String): Boolean {
+        if (line.matches(taskRegex)) return false
         val trimmed = line.trim()
         return trimmed.startsWith("- ") || 
                trimmed.startsWith("+ ") || 

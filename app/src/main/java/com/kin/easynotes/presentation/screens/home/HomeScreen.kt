@@ -141,7 +141,7 @@ fun HomeView (
                     isBoth = true
                 ),
                 onNoteClicked = { onNoteClicked(it, viewModel.isVaultMode.value)  },
-                notes = viewModel.getAllNotes().sortedWith(sorter(settingsModel.settings.value.sortDescending)),
+                notes = viewModel.getAllNotes().sortedWith(sorter(settingsModel.settings.value.sortDescending, settingsModel.settings.value.sortByModified)),
                 selectedNotes = viewModel.selectedNotes,
                 viewMode = settingsModel.settings.value.viewMode,
                 searchText = viewModel.searchQuery.value.ifBlank { null },
@@ -257,10 +257,7 @@ private fun selectAllNotes(viewModel: HomeViewModel, allNotes: List<Note>) {
     }
 }
 
-fun sorter(descending: Boolean): Comparator<Note> {
-    return if (descending) {
-        compareByDescending { it.createdAt }
-    } else {
-        compareBy { it.createdAt }
-    }
+fun sorter(descending: Boolean, byModified: Boolean): Comparator<Note> {
+    val order = compareBy<Note> { if (byModified) it.modifiedAt else it.createdAt }
+    return if (descending) Comparator { a, b -> order.compare(b, a) } else order
 }
